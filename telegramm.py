@@ -8,7 +8,7 @@ from aiogram.fsm.context import FSMContext
 import os
 from dotenv import load_dotenv
 
-from database import connect_db,create_table,add_notes,get_all_notes
+from database import connect_db,create_table,add_notes,get_all_notes,delete_by_id
 
 import asyncio
 
@@ -37,6 +37,9 @@ class Addnote(StatesGroup):
     text = State()
     price = State()
     decription = State()
+    
+class Deletenote(StatesGroup):
+    id = State()
 
 @dp.message(F.text == '➕ Добавить')
 async def step_one(message:Message, state:FSMContext):
@@ -79,7 +82,30 @@ async def show_all(message:Message):
         all_notes+= f' ID: {i['id']} \n your note: {i['note_text']}\n your price:  {i['price']} \n your decs: {i['decription']}\n'
     await message.answer(all_notes)
 
+# -------------------------------------------------------
+@dp.message(F.text == '🚮 Удалить')
+async def start_delete(message: Message, state: FSMContext):
+    notes = await get_all_notes()
+    if not notes:
+        await message.answer("U do not have any notes for delete")
+        return
+    all_notes = "Введи ID для удаления:\n"
+    for i in notes:
+        all_notes += f" ID: {i['id']} \n your note: {i['note_text']}\n your price: {i['price']} \n your decs: {i['decription']}\n\n"
+    await message.answer(all_notes)
+    await state.set_state(Deletenote.id)
 
+
+@dp.message(Deletenote.id)
+async def delete_notes(message: Message, state: FSMContext):
+    deleted = await delete_by_id(int(message.text))
+    if deleted:
+        await message.answer(f"U deleted {message.text}")
+    else:
+        await message.answer("not found id for delete")
+    await state.clear()
+
+    
 
 
 

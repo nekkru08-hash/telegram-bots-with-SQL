@@ -55,3 +55,14 @@ async def get_all_notes():
     except Exception as e:
         print("ERROR: ",e)
         return []
+
+async def delete_by_id(id):
+    try:
+        note = await conn.fetchrow("SELECT * FROM notes WHERE id = $1", id)
+        if not note:
+            return False              
+        await conn.execute("DELETE FROM notes WHERE id = $1", id)
+        return True
+    except Exception as e:
+        print("ERROR: ", e)
+        return False
